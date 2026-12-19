@@ -8,6 +8,15 @@ namespace HospitalRecordSystem.Models
         private string _phone = "";
 
         public int PatientID { get; set; }
+        public Patient() { }
+
+public Patient(string fullName, int age, string phone, string gender)
+{
+    FullName = fullName;
+    Age = age;
+    Phone = phone;
+    Gender = gender;
+}
 
         public string FullName
         {

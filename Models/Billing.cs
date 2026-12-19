@@ -6,6 +6,8 @@ namespace HospitalRecordSystem.Models
         public decimal ConsultationFee { get; set; }
         public decimal MedicineCharges { get; set; }
         public decimal TaxPercent { get; set; }
+        // AGGREGATION: a bill refers to the appointment it was made for
+public Appointment? Appointment { get; set; }
 
         public abstract string PaymentMethod { get; }
 
