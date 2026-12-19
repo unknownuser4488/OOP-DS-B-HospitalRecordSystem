@@ -1,0 +1,31 @@
+@model List<HospitalRecordSystem.Repositories.BillRow>
+@{ ViewData["Title"] = "Bills"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Bills</h2>
+    <a asp-action="Create" class="btn btn-success">+ Generate Bill</a>
+</div>
+
+<table class="table table-striped">
+    <thead><tr><th>Bill</th><th>Patient</th><th>Appt</th><th>Total</th><th>Method</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+    @foreach (var b in Model)
+    {
+        <tr>
+            <td>@b.BillID</td><td>@b.PatientName</td><td>#@b.AppointmentID</td>
+            <td>@b.TotalAmount.ToString("N2")</td><td>@b.PaymentMethod</td><td>@b.PaymentStatus</td>
+            <td>
+                <form asp-action="SetStatus" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@b.BillID" />
+                    <select name="status" class="form-select form-select-sm d-inline w-auto">
+                        <option selected="@(b.PaymentStatus == "Pending")">Pending</option>
+                        <option selected="@(b.PaymentStatus == "Paid")">Paid</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary">Update</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<a asp-controller="Home" asp-action="Dashboard" class="btn btn-secondary">Back to Dashboard</a>

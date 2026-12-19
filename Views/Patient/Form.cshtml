@@ -1,0 +1,39 @@
+@model HospitalRecordSystem.Models.Patient
+@{
+    bool isEdit = Model.PatientID > 0;
+    ViewData["Title"] = isEdit ? "Edit Patient" : "Add Patient";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-3">@ViewData["Title"]</h2>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        <form method="post" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.PatientID">
+            <div class="mb-3"><label class="form-label">Full Name</label>
+                <input name="fullName" value="@Model.FullName" class="form-control" required /></div>
+            <div class="mb-3"><label class="form-label">Age</label>
+                <input name="age" type="number" value="@Model.Age" class="form-control" required /></div>
+            <div class="mb-3"><label class="form-label">Phone (min 10 digits)</label>
+                <input name="phone" value="@Model.Phone" class="form-control" required /></div>
+            <div class="mb-3"><label class="form-label">Gender</label>
+                <select name="gender" class="form-select">
+                    <option selected="@(Model.Gender == "Male")">Male</option>
+                    <option selected="@(Model.Gender == "Female")">Female</option>
+                    <option selected="@(Model.Gender == "Other")">Other</option>
+                </select></div>
+            <div class="mb-3"><label class="form-label">Blood Group</label>
+                <input name="bloodGroup" value="@Model.BloodGroup" class="form-control" placeholder="e.g. O+" /></div>
+            <div class="mb-3"><label class="form-label">Email</label>
+                <input name="email" value="@Model.Email" class="form-control" /></div>
+            <div class="mb-3"><label class="form-label">Address</label>
+                <input name="address" value="@Model.Address" class="form-control" /></div>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

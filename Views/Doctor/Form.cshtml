@@ -1,0 +1,43 @@
+@model HospitalRecordSystem.Models.DoctorInfo
+@{
+    bool isEdit = Model.DoctorID > 0;
+    ViewData["Title"] = isEdit ? "Edit Doctor" : "Add Doctor";
+    var users = (List<(int UserID, string Name)>)ViewBag.Users;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-3">@ViewData["Title"]</h2>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        <form method="post" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.DoctorID">
+            <div class="mb-3"><label class="form-label">Full Name</label>
+                <input name="fullName" value="@Model.FullName" class="form-control" required /></div>
+            <div class="mb-3"><label class="form-label">Email</label>
+                <input name="email" value="@Model.Email" class="form-control" /></div>
+            <div class="mb-3"><label class="form-label">Phone</label>
+                <input name="phone" value="@Model.Phone" class="form-control" /></div>
+            <div class="mb-3"><label class="form-label">Specialization</label>
+                <input name="specialization" value="@Model.Specialization" class="form-control" placeholder="e.g. Cardiologist" required /></div>
+            <div class="mb-3"><label class="form-label">Qualification</label>
+                <input name="qualification" value="@Model.Qualification" class="form-control" placeholder="e.g. MBBS, FCPS" /></div>
+            <div class="mb-3"><label class="form-label">Available Days</label>
+                <input name="availableDays" value="@Model.AvailableDays" class="form-control" placeholder="e.g. Mon-Fri" /></div>
+            <div class="mb-3"><label class="form-label">Consultation Fee</label>
+                <input name="consultationFee" type="number" step="0.01" value="@Model.ConsultationFee" class="form-control" required /></div>
+            <div class="mb-3"><label class="form-label">Linked User Account</label>
+                <select name="userId" class="form-select">
+                    @foreach (var u in users)
+                    {
+                        <option value="@u.UserID" selected="@(u.UserID == Model.UserID)">@u.Name</option>
+                    }
+                </select></div>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

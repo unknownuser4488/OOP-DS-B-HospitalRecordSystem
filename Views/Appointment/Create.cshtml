@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Book Appointment";
+    var patients = (List<(int ID, string Name)>)ViewBag.Patients;
+    var doctors = (List<(int ID, string Name)>)ViewBag.Doctors;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-3">Book Appointment</h2>
+        <form method="post" asp-action="Create">
+            <div class="mb-3"><label class="form-label">Patient</label>
+                <select name="patientId" class="form-select">
+                    @foreach (var p in patients) { <option value="@p.ID">@p.Name</option> }
+                </select></div>
+            <div class="mb-3"><label class="form-label">Doctor</label>
+                <select name="doctorId" class="form-select">
+                    @foreach (var d in doctors) { <option value="@d.ID">@d.Name</option> }
+                </select></div>
+            <div class="mb-3"><label class="form-label">Date and Time</label>
+                <input name="appointmentDate" type="datetime-local" class="form-control" required /></div>
+            <div class="mb-3"><label class="form-label">Reason</label>
+                <input name="reason" class="form-control" /></div>
+            <button type="submit" class="btn btn-primary">Book</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

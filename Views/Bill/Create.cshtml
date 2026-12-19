@@ -1,0 +1,59 @@
+@using HospitalRecordSystem.Models
+@{
+    ViewData["Title"] = "Generate Bill";
+    var appts = (List<(int ID, string Label)>)ViewBag.Appointments;
+    int? selected = ViewBag.Selected as int?;
+    string method = (string)ViewBag.Method;
+    decimal tax = (decimal)ViewBag.Tax;
+    var bill = ViewBag.Bill as Billing;
+    var lines = ViewBag.Lines as List<(string Name, decimal Price)>;
+}
+
+<h2 class="mb-3">Generate Bill</h2>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <select name="appointmentId" class="form-select">
+            @foreach (var a in appts) { <option value="@a.ID" selected="@(selected == a.ID)">@a.Label</option> }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="method" class="form-select">
+            <option selected="@(method == "Cash")">Cash</option>
+            <option selected="@(method == "Insurance")">Insurance</option>
+        </select>
+    </div>
+    <div class="col-md-2"><input name="tax" type="number" step="0.01" min="0" value="@tax" class="form-control" placeholder="Tax %" /></div>
+    <div class="col-md-3"><button class="btn btn-primary">Calculate</button></div>
+</form>
+
+@if (bill != null && lines != null)
+{
+    <table class="table table-bordered w-75">
+        <thead><tr><th>Item</th><th class="text-end">Amount</th></tr></thead>
+        <tbody>
+            <tr><td>Consultation Fee</td><td class="text-end">@bill.ConsultationFee.ToString("N2")</td></tr>
+            @foreach (var l in lines)
+            {
+                <tr><td>Medicine: @l.Name</td><td class="text-end">@l.Price.ToString("N2")</td></tr>
+            }
+            <tr><td><b>Medicines Total</b></td><td class="text-end">@bill.MedicineCharges.ToString("N2")</td></tr>
+            <tr><td><b>Sub Total</b></td><td class="text-end">@bill.SubTotal.ToString("N2")</td></tr>
+            <tr><td>Tax (@tax%)</td><td class="text-end">@bill.TaxAmount.ToString("N2")</td></tr>
+            @if (method == "Insurance")
+            {
+                <tr><td>Insurance covers 80%</td><td class="text-end">-@(((bill.SubTotal + bill.TaxAmount) * 0.80m).ToString("N2"))</td></tr>
+            }
+            <tr class="table-success"><td><b>Patient Pays (@bill.PaymentMethod)</b></td>
+                <td class="text-end"><b>@bill.CalculateFinalAmount().ToString("N2")</b></td></tr>
+        </tbody>
+    </table>
+
+    <form method="post" asp-action="Create">
+        <input type="hidden" name="appointmentId" value="@selected" />
+        <input type="hidden" name="method" value="@method" />
+        <input type="hidden" name="tax" value="@tax" />
+        <button class="btn btn-success">Save Bill</button>
+    </form>
+}
+<a asp-action="Index" class="btn btn-secondary mt-3">Back to Bills</a>

@@ -1,0 +1,57 @@
+@model HospitalRecordSystem.Repositories.ReportData
+@{
+    ViewData["Title"] = "Reports";
+    DateTime day = (DateTime)ViewBag.Day;
+}
+
+<h2 class="mb-3">Reports</h2>
+
+<h4>Revenue Summary</h4>
+<div class="row mb-4">
+    <div class="col-md-3"><div class="card p-3"><small>Total Bills</small><h4>@Model.TotalBills</h4></div></div>
+    <div class="col-md-3"><div class="card p-3"><small>Total Revenue</small><h4>@Model.TotalRevenue.ToString("N2")</h4></div></div>
+    <div class="col-md-3"><div class="card p-3"><small>Paid</small><h4 class="text-success">@Model.PaidRevenue.ToString("N2")</h4></div></div>
+    <div class="col-md-3"><div class="card p-3"><small>Pending</small><h4 class="text-danger">@Model.PendingRevenue.ToString("N2")</h4></div></div>
+</div>
+
+<h4>Daily Appointments</h4>
+<form method="get" class="d-flex gap-2 mb-2">
+    <input type="date" name="day" value="@day.ToString("yyyy-MM-dd")" class="form-control w-auto" />
+    <button class="btn btn-primary">Show</button>
+</form>
+<table class="table table-striped mb-4">
+    <thead><tr><th>Patient</th><th>Doctor</th><th>Date/Time</th><th>Status</th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Appointments)
+    {
+        <tr><td>@a.Patient</td><td>@a.Doctor</td><td>@a.Date.ToString("dd MMM yyyy HH:mm")</td><td>@a.Status</td></tr>
+    }
+    @if (!Model.Appointments.Any()) { <tr><td colspan="4" class="text-muted">No appointments on this date.</td></tr> }
+    </tbody>
+</table>
+
+<h4>Patient Billing Statements</h4>
+<table class="table table-striped mb-4">
+    <thead><tr><th>Bill</th><th>Patient</th><th>Total</th><th>Method</th><th>Status</th></tr></thead>
+    <tbody>
+    @foreach (var b in Model.Bills)
+    {
+        <tr><td>@b.BillID</td><td>@b.Patient</td><td>@b.Total.ToString("N2")</td><td>@b.Method</td><td>@b.Status</td></tr>
+    }
+    @if (!Model.Bills.Any()) { <tr><td colspan="5" class="text-muted">No bills yet.</td></tr> }
+    </tbody>
+</table>
+
+<h4>Low-Stock Medicine Alert</h4>
+<table class="table table-striped mb-4">
+    <thead><tr><th>Medicine</th><th>Stock</th></tr></thead>
+    <tbody>
+    @foreach (var m in Model.LowStock)
+    {
+        <tr><td>@m.Name</td><td><span class="badge bg-danger">@m.Stock</span></td></tr>
+    }
+    @if (!Model.LowStock.Any()) { <tr><td colspan="2" class="text-muted">All medicines are well stocked.</td></tr> }
+    </tbody>
+</table>
+
+<a asp-controller="Home" asp-action="Dashboard" class="btn btn-secondary">Back to Dashboard</a>

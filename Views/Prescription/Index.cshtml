@@ -1,0 +1,51 @@
+@model List<HospitalRecordSystem.Models.Prescription>
+@{
+    ViewData["Title"] = "Prescriptions";
+    var appts = (List<(int ID, string Label)>)ViewBag.Appointments;
+    var meds = (List<(int ID, string Name, int Stock)>)ViewBag.Medicines;
+    int? selected = ViewBag.SelectedAppointment as int?;
+}
+
+<h2 class="mb-3">Prescriptions</h2>
+
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+
+<form method="get" class="mb-4 d-flex gap-2">
+    <select name="appointmentId" class="form-select">
+        @foreach (var a in appts)
+        {
+            <option value="@a.ID" selected="@(selected == a.ID)">@a.Label</option>
+        }
+    </select>
+    <button class="btn btn-primary">Open</button>
+</form>
+
+@if (selected.HasValue)
+{
+    <h5>Medicines for appointment #@selected</h5>
+    <table class="table table-striped">
+        <thead><tr><th>Medicine</th><th>Dosage</th><th>Unit Price</th></tr></thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr><td>@p.MedicineName</td><td>@p.Dosage</td><td>@p.UnitPrice.ToString("N2")</td></tr>
+        }
+        </tbody>
+    </table>
+
+    <h5 class="mt-4">+ Add Medicine</h5>
+    <form method="post" asp-action="Add" class="row g-2">
+        <input type="hidden" name="appointmentId" value="@selected" />
+        <div class="col-md-4">
+            <select name="medicineId" class="form-select">
+                @foreach (var m in meds) { <option value="@m.ID">@m.Name (stock: @m.Stock)</option> }
+            </select>
+        </div>
+        <div class="col-md-3"><input name="dosage" class="form-control" placeholder="e.g. 3 times a day" required /></div>
+        <div class="col-md-2"><input name="quantity" type="number" min="1" value="1" class="form-control" /></div>
+        <div class="col-md-3"><button class="btn btn-success">Add</button></div>
+    </form>
+}
+
+<a asp-controller="Home" asp-action="Dashboard" class="btn btn-secondary mt-4">Back to Dashboard</a>

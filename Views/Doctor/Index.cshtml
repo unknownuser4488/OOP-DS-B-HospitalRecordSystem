@@ -1,0 +1,43 @@
+@model List<HospitalRecordSystem.Models.DoctorInfo>
+@{
+    ViewData["Title"] = "Doctors";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Doctors</h2>
+    <a asp-action="Create" class="btn btn-success">+ Add Doctor</a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>ID</th><th>Name</th><th>Specialization</th><th>Qualification</th><th>Days</th><th>Fee</th><th>Phone</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var d in Model)
+    {
+        <tr>
+            <td>@d.DoctorID</td>
+            <td>@d.FullName</td>
+            <td>@d.Specialization</td>
+            <td>@d.Qualification</td>
+            <td>@d.AvailableDays</td>
+            <td>@d.ConsultationFee.ToString("N0")</td>
+            <td>@d.Phone</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@d.DoctorID" class="btn btn-sm btn-warning">Edit</a>
+                <form asp-action="Delete" asp-route-id="@d.DoctorID" method="post" class="d-inline"
+                      onsubmit="return confirm('Delete this doctor?');">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<a asp-controller="Home" asp-action="Dashboard" class="btn btn-secondary">Back to Dashboard</a>

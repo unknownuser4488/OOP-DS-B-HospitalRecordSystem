@@ -1,0 +1,50 @@
+@model List<HospitalRecordSystem.Models.Appointment>
+@{
+    ViewData["Title"] = "Appointments";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Appointments</h2>
+    <a asp-action="Create" class="btn btn-success">+ Book Appointment</a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Reason</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td>@a.AppointmentID</td>
+            <td>@a.PatientName</td>
+            <td>@a.DoctorName</td>
+            <td>@a.AppointmentDate.ToString("dd MMM yyyy HH:mm")</td>
+            <td>@a.Reason</td>
+            <td>@a.Status</td>
+            <td>
+                <form asp-action="SetStatus" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@a.AppointmentID" />
+                    <select name="status" class="form-select form-select-sm d-inline w-auto">
+                        <option selected="@(a.Status == "Scheduled")">Scheduled</option>
+                        <option selected="@(a.Status == "Completed")">Completed</option>
+                        <option selected="@(a.Status == "Canceled")">Canceled</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary">Update</button>
+                </form>
+                <form asp-action="Delete" asp-route-id="@a.AppointmentID" method="post" class="d-inline"
+                      onsubmit="return confirm('Delete this appointment?');">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<a asp-controller="Home" asp-action="Dashboard" class="btn btn-secondary">Back to Dashboard</a>
