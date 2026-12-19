@@ -28,6 +28,30 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseSession();
+app.Use(async (ctx, next) =>
+{
+    var role = ctx.Session.GetString("Role");
+    var path = (ctx.Request.Path.Value ?? "").ToLower();
+
+    var rules = new Dictionary<string, string[]>
+    {
+        ["/doctor"] = new[] { "Admin" },
+        ["/medicine"] = new[] { "Admin" },
+        ["/report"] = new[] { "Admin" },
+        ["/bill"] = new[] { "Admin", "Receptionist" },
+        ["/prescription"] = new[] { "Admin", "Doctor" }
+    };
+
+    foreach (var rule in rules)
+    {
+        if (path.StartsWith(rule.Key) && role != null && !rule.Value.Contains(role))
+        {
+            ctx.Response.Redirect("/Home/Dashboard");
+            return;
+        }
+    }
+    await next();
+});
 
 app.UseAuthorization();
 
