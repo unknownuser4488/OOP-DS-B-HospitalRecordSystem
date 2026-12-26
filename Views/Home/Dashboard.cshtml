@@ -25,25 +25,68 @@
                 : new List<string> { "Patient", "Appointment", "Billing" };
 }
 
-<div class="d-flex justify-content-between align-items-center mb-2">
+<style>
+    /* Background: wwwroot/images/hospital.jpg (gradient shows if the picture is missing) */
+    body {
+        background:
+            linear-gradient(rgba(238,246,250,.86), rgba(238,246,250,.93)),
+            url('@Url.Content("~/images/hospital.jpg")') center / cover fixed,
+            linear-gradient(160deg, #dcecf4, #f4fafc);
+        min-height: 100vh;
+    }
+    .hero {
+        background: linear-gradient(120deg, #0b3c5d, #127c8a);
+        color: #fff;
+        border-radius: 16px;
+        padding: 28px 32px;
+        box-shadow: 0 10px 28px rgba(11,60,93,.25);
+    }
+    .hero h2 { font-weight: 700; }
+    .hero .menu-line { opacity: .85; font-size: .95rem; }
+    .dash-card {
+        border: 0;
+        border-top: 5px solid #127c8a;
+        border-radius: 14px;
+        background: rgba(255,255,255,.95);
+        box-shadow: 0 4px 16px rgba(11,60,93,.10);
+        transition: transform .2s, box-shadow .2s;
+    }
+    .dash-card:hover, .dash-card:focus-within {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 26px rgba(11,60,93,.20);
+    }
+    .dash-icon {
+        width: 76px; height: 76px;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: #e3f3f5;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2.3rem;
+    }
+    .dash-card .card-title { color: #0b3c5d; font-weight: 600; }
+    .btn-open { background: #127c8a; color: #fff; padding: 8px 32px; border-radius: 30px; }
+    .btn-open:hover { background: #0b3c5d; color: #fff; }
+</style>
+
+<div class="hero d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
     <div>
-        <h2 class="mb-0">Welcome, @name</h2>
-        <p class="text-muted mb-0">Role: <b>@role</b></p>
+        <h2 class="mb-1">🏥 Welcome, @name</h2>
+        <p class="mb-1">Role: <b>@role</b></p>
+        <div class="menu-line">Menu: @user.GetDashboardMenu()</div>
     </div>
-    <a asp-controller="Account" asp-action="Logout" class="btn btn-danger">Logout</a>
+    <a asp-controller="Account" asp-action="Logout" class="btn btn-light text-danger fw-bold">Logout</a>
 </div>
-<p class="text-muted mb-4">Menu: @user.GetDashboardMenu()</p>
 
 <div class="row g-4">
 @foreach (var c in all.Where(a => allowed.Contains(a.Ctrl)))
 {
     <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100 shadow-sm text-center">
-            <div class="card-body py-5">
-                <div style="font-size:3rem">@c.Icon</div>
-                <h4 class="card-title mt-2">@c.Title</h4>
+        <div class="card dash-card h-100 text-center">
+            <div class="card-body py-4">
+                <div class="dash-icon">@c.Icon</div>
+                <h4 class="card-title mt-3">@c.Title</h4>
                 <p class="card-text text-muted">@c.Desc</p>
-                <a asp-controller="@c.Ctrl" asp-action="Index" class="btn btn-primary stretched-link">Open</a>
+                <a asp-controller="@c.Ctrl" asp-action="Index" class="btn btn-open stretched-link">Open</a>
             </div>
         </div>
     </div>

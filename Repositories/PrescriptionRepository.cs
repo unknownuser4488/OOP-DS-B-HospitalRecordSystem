@@ -56,9 +56,10 @@ namespace HospitalRecordSystem.Repositories
             using var tx = con.BeginTransaction();
             try
             {
+                const int unitsUsed = 1; // each prescription line uses 1 unit (the bill also counts 1 unit per line)
                 var upd = new SqlCommand(
                     "UPDATE Medicines SET StockQuantity = StockQuantity - @q WHERE MedicineID=@m AND StockQuantity >= @q", con, tx);
-                upd.Parameters.AddWithValue("@q", p.Quantity);
+                upd.Parameters.AddWithValue("@q", unitsUsed);
                 upd.Parameters.AddWithValue("@m", p.MedicineID);
                 if (upd.ExecuteNonQuery() == 0)
                 {

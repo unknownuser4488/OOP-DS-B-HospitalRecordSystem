@@ -222,10 +222,117 @@ namespace HospitalRecordSystem.Controllers
                 return RedirectToAction("VerifyOtp", new { email });
             }
 
-            HttpContext.Session.SetInt32("UserId", r.GetInt32(0));
-            HttpContext.Session.SetString("Role", r.GetString(2));
-            HttpContext.Session.SetString("FullName", r.GetString(3));
+            // password is correct and email is verified: send a second OTP (two-step login)
+            int userId = r.GetInt32(0);
+            string userEmail = r.IsDBNull(5) ? "" : r.GetString(5);
+            r.Close();
+
+            var loginOtp = _otp.GenerateOtp();
+            var setOtp = new SqlCommand("UPDATE Users SET OtpHash=@h, OtpExpiry=@x, OtpAttempts=0 WHERE UserID=@id", con);
+            setOtp.Parameters.AddWithValue("@h", _otp.HashOtp(loginOtp));
+            setOtp.Parameters.AddWithValue("@x", DateTime.Now.AddMinutes(5));
+            setOtp.Parameters.AddWithValue("@id", userId);
+            setOtp.ExecuteNonQuery();
+
+            try { _email.SendOtp(userEmail, loginOtp); }
+            catch (Exception ex)
+            {
+                ViewBag.Error = "Could not send email: " + ex.Message;
+                return View();
+            }
+
+            HttpContext.Session.SetInt32("PendingUserId", userId);
+            return RedirectToAction("LoginOtp");
+        }
+
+        // ---------- LOGIN OTP (second step of login) ----------
+        [HttpGet]
+        public IActionResult LoginOtp()
+        {
+            if (HttpContext.Session.GetInt32("PendingUserId") == null)
+                return RedirectToAction("Login");
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult LoginOtp(string otp)
+        {
+            var pendingId = HttpContext.Session.GetInt32("PendingUserId");
+            if (pendingId == null)
+                return RedirectToAction("Login");
+            int userId = pendingId.Value;
+
+            using var con = GetConnection();
+            con.Open();
+
+            var cmd = new SqlCommand("SELECT OtpHash, OtpExpiry, OtpAttempts, Role, FullName FROM Users WHERE UserID=@id", con);
+            cmd.Parameters.AddWithValue("@id", userId);
+            using var r = cmd.ExecuteReader();
+            if (!r.Read())
+                return RedirectToAction("Login");
+
+            string? hash = r.IsDBNull(0) ? null : r.GetString(0);
+            DateTime? expiry = r.IsDBNull(1) ? null : r.GetDateTime(1);
+            int attempts = r.GetInt32(2);
+            string role = r.GetString(3);
+            string fullName = r.GetString(4);
+            r.Close();
+
+            if (attempts >= 5)
+            {
+                ViewBag.Error = "Too many attempts. Please resend OTP.";
+                return View();
+            }
+            if (hash == null || expiry == null || expiry < DateTime.Now)
+            {
+                ViewBag.Error = "OTP expired. Please resend OTP.";
+                return View();
+            }
+            if (!_otp.VerifyOtp(otp ?? "", hash))
+            {
+                var upd = new SqlCommand("UPDATE Users SET OtpAttempts = OtpAttempts + 1 WHERE UserID=@id", con);
+                upd.Parameters.AddWithValue("@id", userId);
+                upd.ExecuteNonQuery();
+                ViewBag.Error = "Wrong OTP.";
+                return View();
+            }
+
+            var ok = new SqlCommand("UPDATE Users SET OtpHash=NULL, OtpExpiry=NULL, OtpAttempts=0 WHERE UserID=@id", con);
+            ok.Parameters.AddWithValue("@id", userId);
+            ok.ExecuteNonQuery();
+
+            HttpContext.Session.Remove("PendingUserId");
+            HttpContext.Session.SetInt32("UserId", userId);
+            HttpContext.Session.SetString("Role", role);
+            HttpContext.Session.SetString("FullName", fullName);
             return RedirectToAction("Dashboard", "Home");
+        }
+
+        [HttpPost]
+        public IActionResult ResendLoginOtp()
+        {
+            var pendingId = HttpContext.Session.GetInt32("PendingUserId");
+            if (pendingId == null)
+                return RedirectToAction("Login");
+
+            using var con = GetConnection();
+            con.Open();
+
+            var get = new SqlCommand("SELECT Email FROM Users WHERE UserID=@id", con);
+            get.Parameters.AddWithValue("@id", pendingId.Value);
+            var email = get.ExecuteScalar() as string ?? "";
+
+            var otp = _otp.GenerateOtp();
+            var upd = new SqlCommand("UPDATE Users SET OtpHash=@h, OtpExpiry=@x, OtpAttempts=0 WHERE UserID=@id", con);
+            upd.Parameters.AddWithValue("@h", _otp.HashOtp(otp));
+            upd.Parameters.AddWithValue("@x", DateTime.Now.AddMinutes(5));
+            upd.Parameters.AddWithValue("@id", pendingId.Value);
+            upd.ExecuteNonQuery();
+
+            try { _email.SendOtp(email, otp); }
+            catch (Exception ex) { TempData["Error"] = "Could not send email: " + ex.Message; }
+
+            return RedirectToAction("LoginOtp");
         }
 
         public IActionResult Logout()
@@ -234,4 +341,4 @@ namespace HospitalRecordSystem.Controllers
             return RedirectToAction("Login");
         }
     }
-} 
+}

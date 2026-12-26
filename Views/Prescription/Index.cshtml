@@ -42,9 +42,9 @@
                 @foreach (var m in meds) { <option value="@m.ID">@m.Name (stock: @m.Stock)</option> }
             </select>
         </div>
-        <div class="col-md-3"><input name="dosage" class="form-control" placeholder="e.g. 3 times a day" required /></div>
-        <div class="col-md-2"><input name="quantity" type="number" min="1" value="1" class="form-control" /></div>
+        <div class="col-md-5"><input name="dosage" class="form-control" maxlength="100" placeholder="e.g. 3 times a day, 1-0-1, after meals" required /></div>
         <div class="col-md-3"><button class="btn btn-success">Add</button></div>
+        <div class="col-12 text-muted small">Each Add uses 1 unit from the medicine stock.</div>
     </form>
 }
 

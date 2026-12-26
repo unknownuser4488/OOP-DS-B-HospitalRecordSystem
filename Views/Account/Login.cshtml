@@ -30,3 +30,30 @@
         <p class="mt-3">New user? <a asp-action="Register">Register</a></p>
     </div>
 </div>
+<style>
+    body {
+        background:
+            linear-gradient(rgba(11,60,93,.55), rgba(18,124,138,.45)),
+            url('@Url.Content("~/images/hospital.jpg")') center / cover fixed,
+            linear-gradient(160deg, #0b3c5d, #127c8a);
+        min-height: 100vh;
+    }
+    main {
+        max-width: 460px;
+        margin: 24px auto 90px;
+        padding: 32px 36px !important;
+        background: rgba(255,255,255,.96);
+        border-top: 6px solid #127c8a;
+        border-radius: 18px;
+        box-shadow: 0 18px 45px rgba(0,0,0,.28);
+    }
+    main .row > [class*="col-"] { width: 100%; margin: 0; }
+    main h1, main h2 { color: #0b3c5d; font-weight: 700; text-align: center; margin-bottom: 20px; }
+    main h1::before, main h2::before { content: "🏥"; display: block; font-size: 2.8rem; }
+    main .form-control { border-radius: 10px; padding: 10px 14px; }
+    main .form-control:focus { border-color: #127c8a; box-shadow: 0 0 0 .2rem rgba(18,124,138,.25); }
+    main .btn-primary { width: 100%; background: #127c8a; border-color: #127c8a; border-radius: 30px; padding: 10px; font-weight: 600; }
+    main .btn-primary:hover { background: #0b3c5d; border-color: #0b3c5d; }
+    main a { color: #127c8a; }
+    footer { background: #fff; }
+</style>

@@ -24,19 +24,32 @@ namespace HospitalRecordSystem.Controllers
         }
 
         [HttpPost]
-        public IActionResult Add(int appointmentId, int medicineId, string dosage, int quantity)
+        public IActionResult Add(int appointmentId, int medicineId, string dosage)
         {
             if (!LoggedIn()) return RedirectToAction("Login", "Account");
-            if (quantity < 1) quantity = 1;
+
+            // dosage is free text (for example: 1-0-1, 3 times a day, after meals)
+            dosage = (dosage ?? "").Trim();
+            if (dosage.Length == 0)
+            {
+                TempData["Error"] = "Please write the dosage.";
+                return RedirectToAction("Index", new { appointmentId });
+            }
+            if (dosage.Length > 100)
+            {
+                TempData["Error"] = "Dosage is too long (maximum 100 characters).";
+                return RedirectToAction("Index", new { appointmentId });
+            }
+
+            // saves the prescription and reduces the medicine stock by 1 unit (one transaction)
             var err = _repo.AddAndDeductStock(new Prescription
             {
                 AppointmentID = appointmentId,
                 MedicineID = medicineId,
-                Dosage = dosage ?? "",
-                Quantity = quantity
+                Dosage = dosage
             });
             if (err != null) TempData["Error"] = err;
-            else TempData["Success"] = "Medicine added and stock updated.";
+            else TempData["Success"] = "Medicine added and stock reduced by 1.";
             return RedirectToAction("Index", new { appointmentId });
         }
     }

@@ -19,7 +19,7 @@ namespace HospitalRecordSystem.Repositories
         (decimal Fee, decimal Medicines, int PatientID) GetCharges(int appointmentId);
         void Add(int patientId, int appointmentId, decimal total, string method, string status);
         void SetStatus(int billId, string status);
-                List<(string Name, decimal Price)> GetMedicineLines(int appointmentId); 
+        List<(string Name, decimal Price)> GetMedicineLines(int appointmentId);
     }
 
     public class BillRepository : IBillRepository
@@ -126,7 +126,8 @@ namespace HospitalRecordSystem.Repositories
             }
             finally { con.Close(); }
         }
-             public List<(string Name, decimal Price)> GetMedicineLines(int appointmentId)
+
+        public List<(string Name, decimal Price)> GetMedicineLines(int appointmentId)
         {
             var list = new List<(string, decimal)>();
             using var con = new SqlConnection(_conn);
@@ -143,4 +144,5 @@ namespace HospitalRecordSystem.Repositories
             finally { con.Close(); }
             return list;
         }
-}   }
+    }
+}

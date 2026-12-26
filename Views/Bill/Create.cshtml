@@ -7,11 +7,41 @@
     decimal tax = (decimal)ViewBag.Tax;
     var bill = ViewBag.Bill as Billing;
     var lines = ViewBag.Lines as List<(string Name, decimal Price)>;
+
+    // Apne hospital ka naam aur pata yahan likhein
+    var hospitalName = "City Care Hospital";
+    var hospitalAddress = "Hospital address, phone number";
+
+    // Label format: "#5 - Patient with Doctor"
+    var label = appts.FirstOrDefault(a => a.ID == selected).Label ?? "";
+    var parts = label.Contains(" - ") ? label.Substring(label.IndexOf(" - ") + 3).Split(" with ") : new[] { "" };
+    var patient = parts[0];
+    var doctor = parts.Length > 1 ? parts[1] : "";
 }
 
-<h2 class="mb-3">Generate Bill</h2>
+<style>
+    body { background: linear-gradient(160deg, #dcecf4, #f4fafc); min-height: 100vh; }
+    .receipt { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 14px; overflow: hidden;
+               box-shadow: 0 12px 32px rgba(11,60,93,.18); position: relative; }
+    .receipt-head { background: linear-gradient(120deg, #0b3c5d, #127c8a); color: #fff; padding: 24px 32px; text-align: center; }
+    .receipt-head h2 { margin: 0; font-weight: 700; }
+    .receipt-body { padding: 24px 32px; }
+    .receipt-info { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; border-bottom: 2px dashed #b9d5de; padding-bottom: 14px; margin-bottom: 16px; }
+    .receipt thead th { background: #e3f3f5; color: #0b3c5d; }
+    .receipt .total td { background: #0b3c5d; color: #fff; font-size: 1.2rem; font-weight: 700; }
+    .sign { display: flex; justify-content: space-between; margin-top: 56px; }
+    .sign span { border-top: 1px solid #555; padding: 6px 24px 0; }
+    .receipt, .receipt * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @@media print {
+        header, footer, .no-print { display: none !important; }
+        body { background: #fff; }
+        .receipt { box-shadow: none; max-width: 100%; }
+    }
+</style>
 
-<form method="get" class="row g-2 mb-4">
+<h2 class="mb-3 no-print">Generate Bill</h2>
+
+<form method="get" class="row g-2 mb-4 no-print">
     <div class="col-md-5">
         <select name="appointmentId" class="form-select">
             @foreach (var a in appts) { <option value="@a.ID" selected="@(selected == a.ID)">@a.Label</option> }
@@ -29,31 +59,53 @@
 
 @if (bill != null && lines != null)
 {
-    <table class="table table-bordered w-75">
-        <thead><tr><th>Item</th><th class="text-end">Amount</th></tr></thead>
-        <tbody>
-            <tr><td>Consultation Fee</td><td class="text-end">@bill.ConsultationFee.ToString("N2")</td></tr>
-            @foreach (var l in lines)
-            {
-                <tr><td>Medicine: @l.Name</td><td class="text-end">@l.Price.ToString("N2")</td></tr>
-            }
-            <tr><td><b>Medicines Total</b></td><td class="text-end">@bill.MedicineCharges.ToString("N2")</td></tr>
-            <tr><td><b>Sub Total</b></td><td class="text-end">@bill.SubTotal.ToString("N2")</td></tr>
-            <tr><td>Tax (@tax%)</td><td class="text-end">@bill.TaxAmount.ToString("N2")</td></tr>
-            @if (method == "Insurance")
-            {
-                <tr><td>Insurance covers 80%</td><td class="text-end">-@(((bill.SubTotal + bill.TaxAmount) * 0.80m).ToString("N2"))</td></tr>
-            }
-            <tr class="table-success"><td><b>Patient Pays (@bill.PaymentMethod)</b></td>
-                <td class="text-end"><b>@bill.CalculateFinalAmount().ToString("N2")</b></td></tr>
-        </tbody>
-    </table>
+    <div class="receipt">
+        <div class="receipt-head">
+            <h2>🏥 @hospitalName</h2>
+            <div>@hospitalAddress</div>
+        </div>
+        <div class="receipt-body">
+            <h5 class="text-center mb-3">Patient Bill / Receipt</h5>
+            <div class="receipt-info">
+                <div><b>Patient:</b> @patient</div>
+                <div><b>Date:</b> @DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")</div>
+                <div><b>Doctor:</b> @doctor</div>
+                <div><b>Appointment No:</b> @selected</div>
+                <div><b>Payment:</b> @bill.PaymentMethod</div>
+            </div>
 
-    <form method="post" asp-action="Create">
-        <input type="hidden" name="appointmentId" value="@selected" />
-        <input type="hidden" name="method" value="@method" />
-        <input type="hidden" name="tax" value="@tax" />
-        <button class="btn btn-success">Save Bill</button>
-    </form>
+            <table class="table">
+                <thead><tr><th>Item</th><th class="text-end">Amount (Rs)</th></tr></thead>
+                <tbody>
+                    <tr><td>Consultation Fee</td><td class="text-end">@bill.ConsultationFee.ToString("N2")</td></tr>
+                    @foreach (var l in lines)
+                    {
+                        <tr><td>Medicine: @l.Name</td><td class="text-end">@l.Price.ToString("N2")</td></tr>
+                    }
+                    <tr><td><b>Medicines Total</b></td><td class="text-end">@bill.MedicineCharges.ToString("N2")</td></tr>
+                    <tr><td><b>Sub Total</b></td><td class="text-end">@bill.SubTotal.ToString("N2")</td></tr>
+                    <tr><td>Tax (@tax%)</td><td class="text-end">@bill.TaxAmount.ToString("N2")</td></tr>
+                    @if (method == "Insurance")
+                    {
+                        <tr><td>Insurance covers 80%</td><td class="text-end">-@(((bill.SubTotal + bill.TaxAmount) * 0.80m).ToString("N2"))</td></tr>
+                    }
+                    <tr class="total"><td>Patient Pays</td><td class="text-end">Rs @bill.CalculateFinalAmount().ToString("N2")</td></tr>
+                </tbody>
+            </table>
+
+            <div class="sign"><span>Patient Signature</span><span>Cashier Signature</span></div>
+            <p class="text-center text-muted mt-4 mb-0">Get well soon. Thank you for visiting.</p>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-2 mt-3 no-print">
+        <form method="post" asp-action="Create">
+            <input type="hidden" name="appointmentId" value="@selected" />
+            <input type="hidden" name="method" value="@method" />
+            <input type="hidden" name="tax" value="@tax" />
+            <button class="btn btn-success">Save Bill</button>
+        </form>
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()">Print Bill</button>
+    </div>
 }
-<a asp-action="Index" class="btn btn-secondary mt-3">Back to Bills</a>
+<a asp-action="Index" class="btn btn-secondary mt-3 no-print">Back to Bills</a>
